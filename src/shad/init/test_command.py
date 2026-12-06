@@ -4,9 +4,11 @@ import hashlib
 import io
 import json
 import os
+import re
 import stat
 import tarfile
 import tempfile
+import tomllib
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -15,6 +17,7 @@ from unittest.mock import patch
 from shad.cli import build_parser
 from shad.config import store
 from shad.config.loader import load
+from shad.config.schema import DEFAULTS_FIELDS, defaults_block
 from shad.errors import ShadError
 from shad.init import command as init_command
 from shad.init.command import (
@@ -347,7 +350,7 @@ class AddProjectTests(unittest.TestCase):
             self.cfg, key="myapp", group=None, project_path=Path("/home/user/myapp"), session="myapp"
         )
         text = self._read()
-        self.assertTrue(text.startswith("# ~/.config/shad/shad.toml\n\n[defaults]\n"), text[:60])
+        self.assertTrue(text.startswith("[defaults]\n"), text[:60])
         self.assertIn("[projects.myapp]", text)
         self.assertIn('path    = "/home/user/myapp"', text)
         self.assertIn('session = "myapp"', text)
@@ -504,7 +507,7 @@ class InitWizardTests(TmuxCase):
         self.assertIn(f"Added to {self.config}", screen)
         self.assertIn("shad projects kb", screen)
         text = self.config.read_text()
-        self.assertTrue(text.startswith("# ~/.config/shad/shad.toml\n\n[defaults]\n"), text[:60])
+        self.assertTrue(text.startswith("[defaults]\n"), text[:60])
         self.assertIn("[projects.kb]\n", text)
         self.assertIn(f'path    = "{self.root / "kb"}"\n', text)
         self.assertIn('session = "kb"\n', text)
@@ -595,6 +598,33 @@ class InitWizardTests(TmuxCase):
         self.assertEqual(pane.wait_exit(), 0)
         self.assertIn("Aborted", pane.screen())
         self.assertFalse(self.config.exists())
+
+
+# ---------------------------------------------------------------------------
+# The commented [defaults] block a new config starts with
+# ---------------------------------------------------------------------------
+
+class DefaultsBlockTests(unittest.TestCase):
+    def _uncommented(self) -> str:
+        """The block with every commented-out setting and table header enabled."""
+        return re.sub(r"(?m)^# (?=\w+ = |\[)", "", defaults_block())
+
+    def test_uncommented_block_names_every_defaults_field(self) -> None:
+        data = tomllib.loads(self._uncommented())
+        self.assertEqual(
+            set(data["defaults"]), {field.name for field in DEFAULTS_FIELDS}
+        )
+
+    def test_uncommented_block_loads(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Path(tmp) / "shad.toml"
+            cfg.write_text(self._uncommented())
+            load(cfg)
+
+    def test_block_names_no_config_path(self) -> None:
+        # init writes wherever config_path() resolves, which is not
+        # ~/.config/shad on macOS, on Windows, or with $SHAD_CONFIG set.
+        self.assertNotIn(".config", defaults_block())
 
 
 if __name__ == "__main__":

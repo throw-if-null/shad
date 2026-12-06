@@ -65,7 +65,7 @@ class WindowTitleTests(unittest.TestCase):
 
 
 class GitPaneTests(unittest.TestCase):
-    """The third pane runs shad's own panel, not a third-party git client."""
+    """The git pane runs shad's own panel, not a third-party git client."""
 
     @staticmethod
     def _sent(calls: list[list[str]]) -> list[str]:
