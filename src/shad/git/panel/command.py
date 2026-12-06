@@ -24,7 +24,7 @@ def register(sub: parsers.Subparsers) -> None:
         run=run,
         help="Read-only branch, worktree and stash view for one repository (full-screen)",
         description=(
-            "A read-only view of one repository, shown in shad's third pane.\n\n"
+            "A read-only view of one repository, shown in the git pane of every\nproject session.\n\n"
             "Sections:\n"
             "  branches    local branches, tracking state, and upstream\n"
             "  worktrees   path, branch, and locked/prunable/bare flags\n"

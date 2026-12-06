@@ -296,7 +296,7 @@ def defaults_block() -> str:
     every default setting with its description and its default, commented
     out, so the file documents what it does not set.
     """
-    lines = ["# ~/.config/shad/shad.toml", "", "[defaults]"]
+    lines = ["[defaults]"]
     for field in DEFAULTS_FIELDS:
         lines.append(f"# {field.description[0].upper()}{field.description[1:]}.")
         if field.kind == ENUM:

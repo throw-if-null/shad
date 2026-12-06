@@ -1,18 +1,21 @@
 # shad.example.toml
-# Copy to ~/.config/shad/shad.toml and adjust paths.
+# Copy to the path `shad config path` prints, and adjust the project paths.
 
 [defaults]
-# Which side opencode occupies. The git+bash bundle takes the opposite side.
+# The harness projects run when they do not set their own: opencode | claude
+harness       = "opencode"
+
+# Which side the harness pane occupies. The git+bash bundle takes the opposite side.
 # Allowed values: top | bottom | left
 oc_position   = "top"
 
 # How much of the window the git+bash bundle takes (%).
-# The opencode panel gets the remaining space.
+# The harness pane gets the remaining space.
 panel_percent = 35
 
 # How much of the bundle the git panel takes (%). Bash gets the rest.
-# When bundle is horizontal (oc top/bottom): the git panel is on the right.
-# When bundle is vertical   (oc left/right): the git panel is on the bottom.
+# When bundle is horizontal (oc_position top/bottom): the git panel is on the right.
+# When bundle is vertical   (oc_position left):       the git panel is on the bottom.
 split_percent = 20
 
 # Set to false to leave out the git panel or the todo pane.
@@ -37,11 +40,12 @@ labels = ["chore", "documentation", "investigation", "poc"]
 # Access: shad projects kb
 
 [projects.kb]
-path    = "/home/backsippan/gh/kb"
+path    = "~/gh/kb"
 # session = "kb"  ← omit to use the project key as the session name
+# harness = "claude"  ← omit to use [defaults] harness
 
 [projects.orfe]
-path    = "/home/backsippan/gh/tin/orfe"
+path    = "~/gh/tin/orfe"
 
 # ── Grouped projects ──────────────────────────────────────────────────────
 # Access: shad projects alvr db
@@ -49,17 +53,17 @@ path    = "/home/backsippan/gh/tin/orfe"
 #         shad projects al d    (prefix matching works per level)
 
 [projects.alvr.db]
-path    = "/home/backsippan/gh/alvr/db"
+path    = "~/gh/alvr/db"
 # session = "alvr-db"  ← omit to default to "<group>-<key>"
 
 [projects.alvr.kb]
-path    = "/home/backsippan/gh/alvr/kb"
+path    = "~/gh/alvr/kb"
 
 [projects.alvr.migrators]
-path    = "/home/backsippan/gh/alvr/migrators"
+path    = "~/gh/alvr/migrators"
 
 [projects.alvr.portal]
-path    = "/home/backsippan/gh/alvr/portal"
+path    = "~/gh/alvr/portal"
 
 [projects.alvr.swisher]
-path    = "/home/backsippan/gh/alvr/swisher"
+path    = "~/gh/alvr/swisher"
